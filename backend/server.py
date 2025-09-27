@@ -343,6 +343,220 @@ async def get_my_matches(current_user = Depends(get_current_user)):
     
     return {"matches": formatted_matches}
 
+# Virtual Buddy Endpoints
+@app.post("/api/buddy/chat")
+async def initiate_buddy_chat(action_data: MatchAction, current_user = Depends(get_current_user)):
+    """Initiate Virtual Buddy conversation between two potential matches"""
+    try:
+        # Get target user profile
+        target_user = db.users.find_one({"user_id": action_data.target_user_id})
+        if not target_user:
+            raise HTTPException(status_code=404, detail="Target user not found")
+        
+        # Check if buddy conversation already exists
+        existing_conversation = db.buddy_conversations.find_one({
+            "$or": [
+                {"user_1": current_user["user_id"], "user_2": action_data.target_user_id},
+                {"user_1": action_data.target_user_id, "user_2": current_user["user_id"]}
+            ]
+        })
+        
+        if existing_conversation:
+            return {
+                "success": True,
+                "conversation_id": existing_conversation["conversation_id"],
+                "message": "Buddy conversation already exists",
+                "existing": True
+            }
+        
+        # Create buddy conversation
+        conversation, compatibility_analysis = await buddy_service.buddy_conversation(
+            current_user, target_user
+        )
+        
+        # Store conversation and analysis
+        conversation_doc = {
+            "conversation_id": str(uuid.uuid4()),
+            "user_1": current_user["user_id"],
+            "user_2": action_data.target_user_id,
+            "conversation": conversation,
+            "compatibility_analysis": compatibility_analysis,
+            "created_at": datetime.utcnow(),
+            "status": "completed"
+        }
+        
+        db.buddy_conversations.insert_one(conversation_doc)
+        
+        return {
+            "success": True,
+            "conversation_id": conversation_doc["conversation_id"],
+            "compatibility_analysis": compatibility_analysis,
+            "message": "Virtual Buddy conversation completed! Check your compatibility report."
+        }
+        
+    except Exception as e:
+        print(f"Error in buddy chat: {e}")
+        raise HTTPException(status_code=500, detail="Failed to initiate buddy chat")
+
+@app.get("/api/buddy/conversation/{conversation_id}")
+async def get_buddy_conversation(conversation_id: str, current_user = Depends(get_current_user)):
+    """Get Virtual Buddy conversation and compatibility analysis"""
+    conversation = db.buddy_conversations.find_one({
+        "conversation_id": conversation_id,
+        "$or": [
+            {"user_1": current_user["user_id"]},
+            {"user_2": current_user["user_id"]}
+        ]
+    })
+    
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    
+    # Get the other user's info
+    other_user_id = conversation["user_2"] if conversation["user_1"] == current_user["user_id"] else conversation["user_1"]
+    other_user = db.users.find_one({"user_id": other_user_id})
+    
+    return {
+        "conversation_id": conversation["conversation_id"],
+        "other_user": {
+            "user_id": other_user["user_id"],
+            "name": other_user["name"],
+            "age": other_user["age"]
+        },
+        "conversation": conversation["conversation"],
+        "compatibility_analysis": conversation["compatibility_analysis"],
+        "created_at": conversation["created_at"]
+    }
+
+@app.get("/api/buddy/conversations")
+async def get_my_buddy_conversations(current_user = Depends(get_current_user)):
+    """Get all Virtual Buddy conversations for current user"""
+    conversations = list(db.buddy_conversations.find({
+        "$or": [
+            {"user_1": current_user["user_id"]},
+            {"user_2": current_user["user_id"]}
+        ]
+    }).sort("created_at", -1))
+    
+    formatted_conversations = []
+    for conv in conversations:
+        other_user_id = conv["user_2"] if conv["user_1"] == current_user["user_id"] else conv["user_1"]
+        other_user = db.users.find_one({"user_id": other_user_id})
+        
+        if other_user:
+            formatted_conversations.append({
+                "conversation_id": conv["conversation_id"],
+                "other_user": {
+                    "user_id": other_user["user_id"],
+                    "name": other_user["name"],
+                    "age": other_user["age"]
+                },
+                "compatibility_score": conv.get("compatibility_analysis", {}).get("compatibility_score", 0),
+                "recommendation": conv.get("compatibility_analysis", {}).get("recommendation", "PENDING"),
+                "created_at": conv["created_at"],
+                "status": conv.get("status", "completed")
+            })
+    
+    return {"conversations": formatted_conversations}
+
+@app.post("/api/buddy/advice")
+async def get_dating_advice(request: BuddyAdviceRequest, current_user = Depends(get_current_user)):
+    """Get personalized dating advice from Virtual Buddy"""
+    try:
+        advice = await buddy_service.get_dating_advice(current_user, request.situation)
+        return {
+            "advice": advice,
+            "timestamp": datetime.utcnow()
+        }
+    except Exception as e:
+        print(f"Error getting advice: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get dating advice")
+
+@app.post("/api/buddy/conversation-starters")
+async def get_conversation_starters(request: ConversationStartersRequest, current_user = Depends(get_current_user)):
+    """Get personalized conversation starters for a match"""
+    try:
+        # Get match user profile
+        match_user = db.users.find_one({"user_id": request.match_user_id})
+        if not match_user:
+            raise HTTPException(status_code=404, detail="Match user not found")
+        
+        starters = await buddy_service.generate_conversation_starters(current_user, match_user)
+        return {
+            "conversation_starters": starters,
+            "match_name": match_user["name"]
+        }
+    except Exception as e:
+        print(f"Error generating conversation starters: {e}")
+        raise HTTPException(status_code=500, detail="Failed to generate conversation starters")
+
+@app.post("/api/buddy/decision/{conversation_id}")
+async def make_buddy_decision(conversation_id: str, action: str, current_user = Depends(get_current_user)):
+    """Make a GO/NO_GO decision based on Virtual Buddy analysis"""
+    if action not in ["go", "no_go"]:
+        raise HTTPException(status_code=400, detail="Action must be 'go' or 'no_go'")
+    
+    # Get conversation
+    conversation = db.buddy_conversations.find_one({
+        "conversation_id": conversation_id,
+        "$or": [
+            {"user_1": current_user["user_id"]},
+            {"user_2": current_user["user_id"]}
+        ]
+    })
+    
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    
+    # Get the other user
+    other_user_id = conversation["user_2"] if conversation["user_1"] == current_user["user_id"] else conversation["user_1"]
+    
+    # Record the decision
+    decision_doc = {
+        "user_id": current_user["user_id"],
+        "target_user_id": other_user_id,
+        "conversation_id": conversation_id,
+        "decision": action,
+        "created_at": datetime.utcnow()
+    }
+    
+    db.buddy_decisions.insert_one(decision_doc)
+    
+    # Check if both users made GO decisions
+    if action == "go":
+        mutual_go = db.buddy_decisions.find_one({
+            "user_id": other_user_id,
+            "target_user_id": current_user["user_id"],
+            "conversation_id": conversation_id,
+            "decision": "go"
+        })
+        
+        if mutual_go:
+            # Create match if both said GO
+            match_doc = {
+                "match_id": str(uuid.uuid4()),
+                "user_1": current_user["user_id"],
+                "user_2": other_user_id,
+                "created_at": datetime.utcnow(),
+                "status": "active",
+                "source": "buddy_chat"
+            }
+            db.matches.insert_one(match_doc)
+            
+            return {
+                "success": True,
+                "mutual_go": True,
+                "match_created": True,
+                "message": "🎉 Both Virtual Buddies recommend this match! You can now start chatting directly."
+            }
+    
+    return {
+        "success": True,
+        "mutual_go": False,
+        "decision_recorded": True,
+        "message": f"Decision recorded. {'Waiting for their Virtual Buddy decision.' if action == 'go' else 'No match will be created.'}"
+    }
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8001)
