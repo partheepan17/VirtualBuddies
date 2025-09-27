@@ -233,6 +233,13 @@ const ChatPage = () => {
             </button>
             <button 
               className="p-2 text-gray-600 hover:text-gray-800 transition-colors"
+              onClick={() => setShowBuddyCoach(true)}
+              data-testid="buddy-coach-btn"
+            >
+              <Bot className="w-6 h-6" />
+            </button>
+            <button 
+              className="p-2 text-gray-600 hover:text-gray-800 transition-colors"
               onClick={() => toast('More options coming soon! ⚙️')}
               data-testid="more-options-btn"
             >
