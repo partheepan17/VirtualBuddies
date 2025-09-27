@@ -11,6 +11,7 @@ import ProfileSetup from './components/ProfileSetup';
 import MatchDiscovery from './components/MatchDiscovery';
 import MatchesPage from './components/MatchesPage';
 import ChatPage from './components/ChatPage';
+import BuddyConversations from './components/BuddyConversations';
 
 // Context
 import { AuthProvider, useAuth } from './context/AuthContext';
