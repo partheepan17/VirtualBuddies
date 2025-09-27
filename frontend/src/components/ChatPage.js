@@ -8,7 +8,9 @@ import {
   MoreVertical,
   Phone,
   Video,
-  Info
+  Info,
+  Bot,
+  Lightbulb
 } from 'lucide-react';
 import { apiUtils } from '../utils/api';
 import toast from 'react-hot-toast';
