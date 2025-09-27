@@ -324,21 +324,20 @@ const ChatPage = () => {
           </button>
         </form>
         
-        {/* Conversation Starters */}
-        {messages.length <= 3 && (
+        {/* AI-Powered Conversation Starters */}
+        {messages.length <= 3 && conversationStarters.length > 0 && (
           <div className="mt-3">
-            <p className="text-sm text-gray-500 mb-2">Conversation starters:</p>
+            <p className="text-sm text-gray-500 mb-2 flex items-center">
+              <Bot className="w-4 h-4 mr-1" />
+              AI-powered conversation starters:
+            </p>
             <div className="flex flex-wrap gap-2">
-              {[
-                "What's your favorite travel destination?",
-                "Tell me about your hobbies!",
-                "What's your idea of a perfect weekend?"
-              ].map((starter, index) => (
+              {conversationStarters.map((starter, index) => (
                 <button
                   key={index}
                   onClick={() => setNewMessage(starter)}
-                  className="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-full transition-colors"
-                  data-testid={`conversation-starter-${index}`}
+                  className="text-sm bg-purple-100 hover:bg-purple-200 text-purple-700 px-3 py-2 rounded-full transition-colors"
+                  data-testid={`ai-conversation-starter-${index}`}
                 >
                   {starter}
                 </button>
