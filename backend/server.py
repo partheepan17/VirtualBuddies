@@ -62,7 +62,13 @@ class UserProfile(BaseModel):
 
 class MatchAction(BaseModel):
     target_user_id: str
-    action: str  # "like", "skip"
+    action: str  # "like", "skip", "buddy_chat"
+
+class BuddyAdviceRequest(BaseModel):
+    situation: str
+
+class ConversationStartersRequest(BaseModel):
+    match_user_id: str
 
 # Helper functions
 def verify_password(plain_password, hashed_password):
