@@ -128,6 +128,34 @@ const ChatPage = () => {
     }
   };
 
+  const getBuddyAdvice = async (situation) => {
+    setAdviceLoading(true);
+    try {
+      const response = await apiUtils.buddy.getAdvice(situation);
+      setAdvice(response.data.advice);
+    } catch (error) {
+      console.error('Error getting advice:', error);
+      toast.error('Failed to get advice');
+    } finally {
+      setAdviceLoading(false);
+    }
+  };
+
+  const getConversationStarters = async () => {
+    try {
+      const response = await apiUtils.buddy.getConversationStarters(match.user.user_id);
+      setConversationStarters(response.data.conversation_starters);
+    } catch (error) {
+      console.error('Error getting conversation starters:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (match && messages.length <= 3) {
+      getConversationStarters();
+    }
+  }, [match, messages.length]);
+
   const formatMessageTime = (timestamp) => {
     const date = new Date(timestamp);
     const now = new Date();
