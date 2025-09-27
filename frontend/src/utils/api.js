@@ -78,6 +78,23 @@ export const apiUtils = {
   chat: {
     // getMessages: (matchId) => api.get(`/chat/${matchId}/messages`),
     // sendMessage: (matchId, message) => api.post(`/chat/${matchId}/messages`, { message }),
+  },
+
+  // Virtual Buddy endpoints
+  buddy: {
+    initiateChat: (targetUserId) => api.post('/buddy/chat', {
+      target_user_id: targetUserId,
+      action: 'buddy_chat'
+    }),
+    getConversation: (conversationId) => api.get(`/buddy/conversation/${conversationId}`),
+    getMyConversations: () => api.get('/buddy/conversations'),
+    getAdvice: (situation) => api.post('/buddy/advice', { situation }),
+    getConversationStarters: (matchUserId) => api.post('/buddy/conversation-starters', {
+      match_user_id: matchUserId
+    }),
+    makeDecision: (conversationId, decision) => api.post(`/buddy/decision/${conversationId}`, null, {
+      params: { action: decision }
+    })
   }
 };
 
