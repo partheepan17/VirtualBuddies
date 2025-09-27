@@ -346,6 +346,82 @@ const ChatPage = () => {
           </div>
         )}
       </div>
+
+      {/* Buddy Coach Modal */}
+      {showBuddyCoach && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl p-8 max-w-lg w-full">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Bot className="w-8 h-8 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                Your Virtual Dating Coach
+              </h2>
+              <p className="text-gray-600">
+                Get personalized advice for your conversation with {match?.user.name}
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {/* Quick Advice Options */}
+              <div>
+                <p className="text-sm font-medium text-gray-700 mb-3">Quick advice for:</p>
+                <div className="grid grid-cols-1 gap-2">
+                  {[
+                    "How to keep the conversation flowing",
+                    "Good questions to ask on a first date",
+                    "How to show genuine interest",
+                    "When and how to suggest meeting up"
+                  ].map((topic, index) => (
+                    <button
+                      key={index}
+                      onClick={() => getBuddyAdvice(topic)}
+                      className="text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition-colors"
+                      data-testid={`advice-topic-${index}`}
+                    >
+                      <Lightbulb className="w-4 h-4 inline mr-2 text-yellow-500" />
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Advice Display */}
+              {advice && (
+                <div className="bg-purple-50 border-l-4 border-purple-400 p-4 rounded">
+                  <h3 className="font-medium text-purple-800 mb-2 flex items-center">
+                    <Bot className="w-4 h-4 mr-1" />
+                    Your Buddy's Advice:
+                  </h3>
+                  <p className="text-purple-700 text-sm">
+                    {advice}
+                  </p>
+                </div>
+              )}
+
+              {/* Loading */}
+              {adviceLoading && (
+                <div className="text-center py-4">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500 mx-auto mb-2"></div>
+                  <p className="text-gray-600 text-sm">Getting personalized advice...</p>
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={() => {
+                setShowBuddyCoach(false);
+                setAdvice('');
+              }}
+              className="w-full mt-6 btn-secondary"
+              data-testid="close-coach-btn"
+            >
+              Close Coach
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
