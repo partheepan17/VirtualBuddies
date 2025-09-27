@@ -188,13 +188,17 @@ const Dashboard = () => {
             <p className="text-gray-600">Complete your profile</p>
           </button>
 
-          <div className="card p-6 text-center opacity-50">
-            <div className="w-16 h-16 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <Award className="w-8 h-8 text-white" />
+          <button
+            onClick={() => navigate('/buddy-conversations')}
+            className="card p-6 text-center hover:scale-105 transition-all duration-300 group"
+            data-testid="buddy-conversations-btn"
+          >
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:rotate-12 transition-transform">
+              <Bot className="w-8 h-8 text-white" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Virtual Buddy</h3>
-            <p className="text-gray-600">Coming Soon! 🤖</p>
-          </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Virtual Buddy 🤖</h3>
+            <p className="text-gray-600">AI compatibility reports</p>
+          </button>
         </div>
 
         {/* Recent Matches */}
