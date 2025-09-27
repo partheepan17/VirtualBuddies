@@ -9,7 +9,8 @@ import {
   Search,
   Star,
   TrendingUp,
-  Award
+  Award,
+  Bot
 } from 'lucide-react';
 import { apiUtils } from '../utils/api';
 import toast from 'react-hot-toast';
