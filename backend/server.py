@@ -10,6 +10,7 @@ import os
 from typing import Optional, List
 import uuid
 from dotenv import load_dotenv
+from buddy_service import buddy_service
 
 load_dotenv()
 
