@@ -78,6 +78,32 @@ const MatchDiscovery = () => {
     }
   };
 
+  const handleBuddyChat = async () => {
+    if (actionLoading || currentMatchIndex >= matches.length) return;
+    
+    setActionLoading(true);
+    
+    try {
+      const currentMatch = matches[currentMatchIndex];
+      const response = await apiUtils.buddy.initiateChat(currentMatch.user_id);
+      
+      if (response.data.success) {
+        toast.success('🤖 Virtual Buddies are chatting! Check your compatibility report.');
+        
+        // Show buddy analysis modal or navigate to buddy conversations
+        setTimeout(() => {
+          navigate('/buddy-conversations');
+        }, 1500);
+      }
+      
+    } catch (error) {
+      console.error('Error initiating buddy chat:', error);
+      toast.error('Failed to start buddy chat. Please try again.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const handleMatchModalClose = () => {
     setShowMatchModal(false);
     setMatchInfo(null);
