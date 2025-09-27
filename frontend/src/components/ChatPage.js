@@ -98,15 +98,15 @@ const ChatPage = () => {
     const messageText = newMessage.trim();
     setNewMessage('');
 
+    // Add message to local state immediately for better UX
+    const newMsg = {
+      id: Date.now(),
+      sender_id: user.user_id,
+      message: messageText,
+      timestamp: new Date()
+    };
+
     try {
-      // Add message to local state immediately for better UX
-      const newMsg = {
-        id: Date.now(),
-        sender_id: user.user_id,
-        message: messageText,
-        timestamp: new Date()
-      };
-      
       setMessages(prev => [...prev, newMsg]);
 
       // Later: await apiUtils.chat.sendMessage(matchId, messageText);
