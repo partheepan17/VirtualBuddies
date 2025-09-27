@@ -234,7 +234,7 @@ const MatchDiscovery = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-center space-x-6">
+            <div className="flex justify-center items-center space-x-4">
               <button
                 onClick={() => handleAction('skip')}
                 disabled={actionLoading}
@@ -242,6 +242,18 @@ const MatchDiscovery = () => {
                 data-testid="skip-btn"
               >
                 <X className="w-8 h-8" />
+              </button>
+
+              <button
+                onClick={() => handleBuddyChat()}
+                disabled={actionLoading}
+                className="w-18 h-18 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full shadow-lg flex items-center justify-center text-white hover:scale-110 transition-all duration-200 disabled:opacity-50 px-4 py-3"
+                data-testid="buddy-chat-btn"
+              >
+                <div className="text-center">
+                  <Sparkles className="w-6 h-6 mx-auto mb-1" />
+                  <span className="text-xs font-medium">Buddies Chat</span>
+                </div>
               </button>
 
               <button
