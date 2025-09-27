@@ -64,6 +64,11 @@ const AppRoutes = () => {
           <ChatPage />
         </ProtectedRoute>
       } />
+      <Route path="/buddy-conversations" element={
+        <ProtectedRoute>
+          <BuddyConversations />
+        </ProtectedRoute>
+      } />
     </Routes>
   );
 };
