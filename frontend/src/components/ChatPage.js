@@ -24,6 +24,10 @@ const ChatPage = () => {
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [showBuddyCoach, setShowBuddyCoach] = useState(false);
+  const [advice, setAdvice] = useState('');
+  const [adviceLoading, setAdviceLoading] = useState(false);
+  const [conversationStarters, setConversationStarters] = useState([]);
   const messagesEndRef = useRef(null);
 
   // Mock messages for demo (replace with real API calls later)
